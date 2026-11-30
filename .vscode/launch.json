@@ -2,137 +2,49 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "type": "lldb",
+      "name": "Debug SST",
+      "type": "node",
       "request": "launch",
-      "name": "Debug Specific Test (Prompt)",
-      "cargo": {
-        "args": [
-          "test",
-          "--no-run",
-          "--workspace"
-        ]
-      },
-      "args": [
-        "${input:testName}",
-        "--nocapture"
-      ],
-      "cwd": "${workspaceFolder}"
+      "runtimeExecutable": "${workspaceRoot}/node_modules/.bin/sst",
+      "runtimeArgs": ["dev", "--increase-timeout"],
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"],
+      // sourceMapRenames helps with the loading spinner when debugging and viewing local variables
+      "sourceMapRenames": false,
+      "env": {
+        "AWS_PROFILE": "flo-ct-flo360"
+      }
     },
     {
-      "type": "lldb",
+      "name": "Debug Tests - Unit",
+      "type": "node",
       "request": "launch",
-      "name": "Debug 'ttl-vault' Library Tests",
-      "cargo": {
-        "args": [
-          "test",
-          "--no-run",
-          "--package",
-          "ttl-vault",
-          "--lib"
-        ]
+      "runtimeExecutable": "${workspaceRoot}/node_modules/.bin/sst",
+      "runtimeArgs": ["bind", "yarn", "\"jest\"", "\"--watch\"", "\"--config\"", "\"./jest.unit.config.cjs\"", "\"${input:scopeTestsFileName}\""],
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"],
+      "env": {
+        "AWS_PROFILE": "flo-ct-flo360"
       },
-      "args": [
-        "--nocapture"
-      ],
-      "cwd": "${workspaceFolder}"
     },
     {
-      "type": "lldb",
+      "name": "Debug Tests - E2E",
+      "type": "node",
       "request": "launch",
-      "name": "Debug 'ttl-vault' Integration Tests",
-      "cargo": {
-        "args": [
-          "test",
-          "--no-run",
-          "--package",
-          "ttl-vault",
-          "--test",
-          "integration_tests"
-        ]
+      "runtimeExecutable": "${workspaceRoot}/node_modules/.bin/sst",
+      "runtimeArgs": ["bind", "yarn", "\"vitest\"", "\"--config\"", "\"./vitest.e2e.config.ts\"", "\"${input:scopeTestsFileName}\""],
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"],
+      "env": {
+        "AWS_PROFILE": "flo-ct-flo360"
       },
-      "args": [
-        "--nocapture"
-      ],
-      "cwd": "${workspaceFolder}"
     },
-    {
-      "type": "lldb",
-      "request": "launch",
-      "name": "Debug 'ttl-vault' Property Tests",
-      "cargo": {
-        "args": [
-          "test",
-          "--no-run",
-          "--package",
-          "ttl-vault",
-          "--test",
-          "property_tests"
-        ]
-      },
-      "args": [
-        "--nocapture"
-      ],
-      "cwd": "${workspaceFolder}"
-    },
-    {
-      "type": "lldb",
-      "request": "launch",
-      "name": "Debug 'zk-verifier' Library Tests",
-      "cargo": {
-        "args": [
-          "test",
-          "--no-run",
-          "--package",
-          "zk-verifier",
-          "--lib"
-        ]
-      },
-      "args": [
-        "--nocapture"
-      ],
-      "cwd": "${workspaceFolder}"
-    },
-    {
-      "type": "lldb",
-      "request": "launch",
-      "name": "Debug 'ttl-legacy-backend' Library Tests",
-      "cargo": {
-        "args": [
-          "test",
-          "--no-run",
-          "--package",
-          "ttl-legacy-backend",
-          "--lib"
-        ]
-      },
-      "args": [
-        "--nocapture"
-      ],
-      "cwd": "${workspaceFolder}"
-    },
-    {
-      "type": "lldb",
-      "request": "launch",
-      "name": "Debug All Workspace Tests",
-      "cargo": {
-        "args": [
-          "test",
-          "--no-run",
-          "--workspace"
-        ]
-      },
-      "args": [
-        "--nocapture"
-      ],
-      "cwd": "${workspaceFolder}"
-    }
   ],
   "inputs": [
     {
-      "id": "testName",
+      "id": "scopeTestsFileName",
       "type": "promptString",
-      "description": "Enter the name of the test to run/debug (e.g. test_search_vaults_by_owner)",
-      "default": ""
+      "description": "Partial file name to scope test debugging to. ex. arena. Leave blank to run all tests.",
     }
   ]
 }
